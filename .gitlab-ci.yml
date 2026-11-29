@@ -1,0 +1,50 @@
+stages:
+  - build
+  - test
+  - quality
+  - deploy
+image: maven:3.8.3-openjdk-17
+default:
+  tags:
+    - docker2
+
+services:
+  - name: postgres:16
+    alias: postgresql
+
+variables:
+  POSTGRES_DB: "mydb"
+  POSTGRES_USER: "myuser"
+  POSTGRES_PASSWORD: "mysecretpassword"
+  DATABASE_URL: "jdbc:postgresql://postgresql:5432/mydb"
+
+before_script:
+  - curl -o privateKey.pem --header "PRIVATE-TOKEN:$EDULINK_ACCESS_TOKEN" $URL_PRIVATE_KEY
+  - curl -o publicKey.pem --header "PRIVATE-TOKEN:$EDULINK_ACCESS_TOKEN" $URL_PUBLIC_KEY
+  - mkdir src/main/resources/jwt
+  - mv publicKey.pem src/main/resources/jwt
+  - mv privateKey.pem src/main/resources/jwt
+  - mvn clean install -DskipTests=true
+
+build:
+  stage: build
+  script:
+    - mvn clean install -DskipTests=true
+    - mvn package -Dquarkus.package.type=legacy-jar -Dquarkus.datasource.jdbc.url=$DATABASE_URL -Dquarkus.datasource.username=$POSTGRES_USER -Dquarkus.datasource.password=$POSTGRES_PASSWORD
+
+test:
+  stage: test
+  services:
+    - name: postgres:16
+      alias: postgresql
+  script:
+    - mvn package -DskipTests=true
+    - mvn test -Dquarkus.datasource.jdbc.url=$DATABASE_URL -Dquarkus.datasource.username=$POSTGRES_USER -Dquarkus.datasource.password=$POSTGRES_PASSWORD
+
+sonarqube:
+  stage: quality
+  script:
+    - mvn sonar:sonar -Dsonar.projectKey=Edulink-Quarkus -Dsonar.host.url=https://sonarqube.univ-artois.fr -Dsonar.login=$SONARTOKEN
+  allow_failure: true
+  tags:
+    - docker2

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Rappel paiement produits</title>
+        <style>
+            html {
+                font-family: Arial, Helvetica, sans-serif;
+            }
+            p {
+                font-size: 15px;
+            }
+        </style>
+    </head>
+    <body>
+        <p>Bonjour {name},</p>
+        <p>
+            Votre <b>commande #{id_command}</b> via la boutique de l'événement <b>{name_event}</b> n'a toujours pas été réglée.
+            <br/>
+            Nous attendons donc votre paiement d'un montant de {value}€ en chèque.
+            <br/>
+            Si vous ne payez pas votre commande dans les jours qui suivent, nous nous verrons obligés de l'annuler.
+        </p>
+        <p>Merci à vous.</p>
+        <p>L'équipe Edulink</p>
+        <img src="cid:logo-edulink" width="80" height="80" alt="logo-edulink" />
+    </body>
+</html>
